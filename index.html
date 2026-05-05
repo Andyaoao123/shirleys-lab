@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shirley's Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --bg-soft: #F4EFE6;
+    --paper: #FFFEFB;
+    --ink: #2B2620;
+    --ink-soft: #6B635A;
+    --ink-mute: #9A9087;
+    --line: #E8E1D5;
+    --line-soft: #EFE9DD;
+    --coral: #E89DA8;
+    --coral-deep: #D87A8A;
+    --terracotta: #C97B5C;
+    --shadow-warm: 0 8px 24px rgba(232, 157, 168, 0.08), 0 2px 6px rgba(201, 123, 92, 0.04);
+    --shadow-warm-hover: 0 16px 40px rgba(232, 157, 168, 0.14), 0 4px 12px rgba(201, 123, 92, 0.06);
+    --serif: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* Tiny grain texture for warmth */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(232, 157, 168, 0.05), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(201, 123, 92, 0.04), transparent 45%);
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 56px 40px 96px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 96px;
+  }
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .mark-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 0 4px rgba(232, 157, 168, 0.18);
+  }
+  .nav {
+    display: flex;
+    gap: 32px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+  }
+  .nav a { transition: color .2s ease; }
+  .nav a:hover { color: var(--ink); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    max-width: 760px;
+    margin-bottom: 88px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 28px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--ink-mute);
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0 0 28px;
+    color: var(--ink);
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--coral-deep);
+    font-weight: 400;
+  }
+  .hero p {
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 560px;
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 36px;
+    font-size: 13px;
+    color: var(--ink-mute);
+  }
+  .hero-meta .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ink-mute);
+  }
+
+  /* ---------- Section header ---------- */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 28px;
+    margin: 0;
+    letter-spacing: 0.005em;
+  }
+  .section-head .count {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Product grid ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--paper);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-warm);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(232, 225, 213, 0.6);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-warm-hover);
+  }
+  .card.coming {
+    background: transparent;
+    border: 1px dashed var(--line);
+    box-shadow: none;
+  }
+  .card.coming:hover { transform: none; box-shadow: none; }
+
+  .card-cover {
+    aspect-ratio: 4 / 3;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-cover .cover-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .card-cover .cover-glyph {
+    position: relative;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 88px;
+    line-height: 1;
+    color: rgba(255,255,255,0.95);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    letter-spacing: -0.02em;
+  }
+
+  .card-body {
+    padding: 24px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .card-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-soft);
+  }
+  .card-tag .tag-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent, var(--coral));
+  }
+  .card h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 24px;
+    margin: 4px 0 0;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .card-foot {
+    margin-top: auto;
+    padding-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--line-soft);
+  }
+  .card-meta {
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    padding: 6px 0;
+    transition: gap .25s ease, color .25s ease;
+  }
+  .card-cta .arrow {
+    transition: transform .3s cubic-bezier(.2,.7,.2,1);
+    display: inline-block;
+  }
+  .card:hover .card-cta { color: var(--coral-deep); gap: 10px; }
+  .card:hover .card-cta .arrow { transform: translateX(2px); }
+
+  /* Coming-soon card */
+  .coming-inner {
+    padding: 40px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex: 1;
+    min-height: 280px;
+    color: var(--ink-mute);
+  }
+  .coming-inner .plus {
+    font-family: var(--serif);
+    font-size: 36px;
+    color: var(--ink-mute);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding-bottom: 4px;
+  }
+  .coming-inner h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .coming-inner p {
+    font-size: 13px;
+    margin: 0;
+    color: var(--ink-mute);
+    max-width: 220px;
+    line-height: 1.6;
+  }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    margin-top: 120px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.02em;
+  }
+  .footer .footer-quote {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .page { padding: 40px 28px 72px; }
+    .topbar { margin-bottom: 64px; }
+    .hero { margin-bottom: 64px; }
+    .nav { display: none; }
+  }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; gap: 18px; }
+    .page { padding: 32px 22px 64px; }
+    .hero h1 { font-size: 44px; }
+    .hero p { font-size: 16px; }
+    .footer { flex-direction: column; gap: 12px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="mark">
+      <span class="mark-dot"></span>
+      <span>Shirley's Lab</span>
+    </div>
+    <nav class="nav">
+      <a href="#works">作品</a>
+      <a href="#about">关于</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="about">
+    <div class="eyebrow">A small workshop · 2026</div>
+    <h1>Tools I built<br/>for myself,<br/><em>now shared with you.</em></h1>
+    <p>这里是 Shirley 的小工坊。我做一些自己每天会用的小工具，把它们打磨得舒服一点，然后放在这里，希望也能帮到你。</p>
+    <div class="hero-meta">
+      <span>独立设计与开发</span>
+      <span class="dot"></span>
+      <span>慢慢做，认真做</span>
+    </div>
+  </section>
+
+  <!-- Works -->
+  <section id="works">
+    <div class="section-head">
+      <h2>Works</h2>
+      <span class="count" id="count">— Loading</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer class="footer" id="contact">
+    <div>© 2026 Shirley's Lab</div>
+    <div class="footer-quote">"做一些有手温度的小东西。"</div>
+    <div><a href="/cdn-cgi/l/email-protection#97fff2fbfbf8d7e4fffee5fbf2eee4fbf6f5b9f4f8fa"><span class="__cf_email__" data-cfemail="026a676e6e6d42716a6b706e677b716e63602c616d6f">[email&#160;protected]</span></a></div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     Products data — 在这里添加新产品即可
+============================================================ -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const PRODUCTS = [
+    {
+      name: "TabMind",
+      desc: "AI 自动整理和分类杂乱的标签页，让浏览器回到清晨刚打开的样子。",
+      tag: "Chrome 扩展",
+      accent: "#E8637A",
+      glyph: "T",
+      year: "2026",
+      href: "tabmind.html"
+    },
+    // 占位卡片：后续删除即可
+    { coming: true },
+    { coming: true }
+  ];
+
+  /* ---------- Render ---------- */
+  function hexToRgb(hex){
+    const h = hex.replace('#','');
+    const n = parseInt(h.length===3 ? h.split('').map(c=>c+c).join('') : h, 16);
+    return { r: (n>>16)&255, g: (n>>8)&255, b: n&255 };
+  }
+  function rgba(hex, a){
+    const { r, g, b } = hexToRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+  // Lighten/darken via mix toward white/black
+  function shade(hex, amt){ // amt -1 (black) .. 1 (white)
+    const { r, g, b } = hexToRgb(hex);
+    const t = amt < 0 ? 0 : 255;
+    const p = Math.abs(amt);
+    const mix = (c)=> Math.round((1-p)*c + p*t);
+    const toHex = (c)=> c.toString(16).padStart(2,'0');
+    return `#${toHex(mix(r))}${toHex(mix(g))}${toHex(mix(b))}`;
+  }
+
+  function coverFor(p){
+    const c = p.accent || "#E89DA8";
+    const light = shade(c, 0.38);
+    const deep  = shade(c, -0.08);
+    // soft warm gradient + subtle large glyph
+    return `
+      <div class="cover-art" style="
+        background:
+          radial-gradient(120% 90% at 18% 22%, ${rgba(c, 0.0)} 0%, ${rgba('#FFFFFF', 0.18)} 35%, transparent 60%),
+          radial-gradient(80% 80% at 85% 90%, ${rgba(deep, 0.45)} 0%, transparent 55%),
+          linear-gradient(135deg, ${light} 0%, ${c} 60%, ${deep} 100%);
+      ">
+        <svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"
+             style="position:absolute; inset:0; opacity:.18; mix-blend-mode:soft-light;">
+          <defs>
+            <pattern id="g-${p.name}" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#fff"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#g-${p.name})"/>
+        </svg>
+        <div style="position:absolute; left:24px; top:20px; font-family:var(--serif); font-style:italic; color:rgba(255,255,255,.9); font-size:13px; letter-spacing:.04em;">
+          ${p.name.toLowerCase()}.
+        </div>
+        <div style="position:absolute; right:24px; bottom:20px; font-family:var(--sans); color:rgba(255,255,255,.85); font-size:11px; letter-spacing:.18em; text-transform:uppercase;">
+          ${p.tag || ''}
+        </div>
+        <div class="cover-glyph">${p.glyph || p.name[0]}</div>
+      </div>
+    `;
+  }
+
+  function cardHTML(p){
+    if (p.coming) {
+      return `
+        <article class="card coming">
+          <div class="coming-inner">
+            <div class="plus">+</div>
+            <h3>下一个小东西</h3>
+            <p>正在打磨中，慢慢来。</p>
+          </div>
+        </article>
+      `;
+    }
+    const accent = p.accent || "#E89DA8";
+    return `
+      <a class="card" href="${p.href || '#'}" style="--accent:${accent};">
+        <div class="card-cover">${coverFor(p)}</div>
+        <div class="card-body">
+          <span class="card-tag"><span class="tag-dot"></span>${p.tag}</span>
+          <h3>${p.name}</h3>
+          <p class="desc">${p.desc}</p>
+          <div class="card-foot">
+            <span class="card-meta">${p.year || ''}</span>
+            <span class="card-cta">查看 <span class="arrow">→</span></span>
+          </div>
+        </div>
+      </a>
+    `;
+  }
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = PRODUCTS.map(cardHTML).join('');
+
+  const real = PRODUCTS.filter(p => !p.coming).length;
+  document.getElementById('count').textContent =
+    `— ${String(real).padStart(2,'0')} / ${String(PRODUCTS.length).padStart(2,'0')}`;
+</script>
+</body>
+</html>
